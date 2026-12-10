@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { SignJWT } from "jose";
+import { jwtVerify, SignJWT } from "jose";
+import { prisma } from "./db";
 
 const COOKIE_NAME = "session_ai_resume";
 const EXPIRY = 3 * 24 * 60 * 0;
@@ -27,4 +28,26 @@ export async function createSession(userId: string) {
         path: "/",
         maxAge: EXPIRY,
     });
+}
+
+export async function deleteSession() {
+    const cookieStore = await cookies();
+    cookieStore.delete(COOKIE_NAME);
+}
+
+// /me
+export async function getCurrentUser() {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(COOKIE_NAME)?.value;
+    if (!token) return null;
+
+    try {
+        const { payload } = await jwtVerify(token, getSecret());
+
+        return await prisma.user.findUnique({
+            where: { id: String(payload.userId) },
+        });
+    } catch {
+        return null; // token is expired or was tampered with
+    }
 }

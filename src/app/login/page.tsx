@@ -4,7 +4,8 @@ import { getCurrentUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 
 async function LoginContent() {
-    if (await getCurrentUser()) redirect("/review");
+    const user = await getCurrentUser();
+    if (user && !user.isGuest) redirect("/review");
 
     return <AuthForm mode="login" />;
 }

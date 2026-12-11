@@ -3,7 +3,7 @@ import { jwtVerify, SignJWT } from "jose";
 import { prisma } from "./db";
 
 const COOKIE_NAME = "session_ai_resume";
-const EXPIRY = 3 * 24 * 60 * 0;
+const EXPIRY = 3 * 24 * 60 * 60;
 
 function getSecret() {
     const secret = process.env.AUTH_SECRET;

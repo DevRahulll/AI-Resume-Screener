@@ -13,16 +13,19 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String?
-  email     String?  @unique
-  password  String?
-  isGuest   Boolean  @default(false)
-  createdAt DateTime @default(now())
-  reviews   Review[]
+  id              String    @id @default(cuid())
+  name            String?
+  email           String?   @unique
+  password        String?
+  isGuest         Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  reviews         Review[]
+  freeReviewsUsed Int       @default(0)
+  proExpiresAt    DateTime?
+  payments        Payment[]
 }
 
-//one finished resume review. Guests are limiting by counting thses rows.
+//one finished resume review
 model Review {
   id        String   @id @default(cuid())
   score     Int
@@ -30,4 +33,16 @@ model Review {
   createdAt DateTime @default(now())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id                String    @id @default(cuid())
+  user              User?     @relation(fields: [userId], references: [id])
+  userId            String?
+  razorpayOrderId   String    @unique
+  razorpayPaymentId String?   @unique
+  amount            Int // in pasise (15000=₹150)
+  currency          String    @default("INR")
+  status            String    @default("created")
+  paidAt            DateTime?
 }

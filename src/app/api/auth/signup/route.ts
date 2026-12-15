@@ -19,6 +19,8 @@ export async function POST(request: Request) {
         );
     }
 
+    // add singup limit here
+
     const user = await prisma.user.findUnique({ where: { email } });
     if (user) {
         return NextResponse.json(

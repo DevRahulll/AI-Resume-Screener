@@ -10,6 +10,8 @@ export async function POST(request: Request) {
         .toLowerCase();
     const password = String(body.password ?? "");
 
+    //add rate limiter here
+
     const user = await prisma.user.findUnique({ where: { email } });
 
     //same message for 'no such user' and wrong password
